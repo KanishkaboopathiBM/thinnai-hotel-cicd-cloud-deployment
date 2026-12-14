@@ -1,0 +1,45 @@
+
+services:
+  mongo:
+    image: mongo:7
+    container_name: thinnai-mongo
+    restart: unless-stopped
+    volumes:
+      - mongo-data:/data/db
+    networks:
+      - thinnai-network
+
+  backend:
+    build: ./backend
+    container_name: thinnai-backend
+    restart: unless-stopped
+    env_file:
+      - ./backend/.env
+    environment:
+      DB_DRIVER: mongo
+      MONGO_URL: mongodb://mongo:27017/thinnai
+      PORT: 5000
+    depends_on:
+      - mongo
+    ports:
+      - "5000:5000"
+    networks:
+      - thinnai-network
+
+  frontend:
+    build: ./frontend
+    container_name: thinnai-frontend
+    restart: unless-stopped
+    ports:
+      - "8081:80"
+    depends_on:
+      - backend
+    networks:
+      - thinnai-network
+
+volumes:
+  mongo-data:
+
+networks:
+  thinnai-network:
+    driver: bridge
